@@ -66,6 +66,34 @@ public:
         std::swap(size_, other.size_);
     }
 
+    T* find(const T& key) {
+        for (ListNode<T>* node = head_; node != nullptr; node = node->next) {
+            if (node->value == key) {
+                return &node->value;
+            }
+        }
+        return nullptr;
+    }
+
+    const T* find(const T& key) const {
+        for (ListNode<T>* node = head_; node != nullptr; node = node->next) {
+            if (node->value == key) {
+                return &node->value;
+            }
+        }
+        return nullptr;
+    }
+
+    void pushFront(const T& value) {
+        ListNode<T>* node = new ListNode<T>(value);
+        node->next = head_;
+        head_ = node;
+        if (tail_ == nullptr) {
+            tail_ = node;
+        }
+        ++size_;
+    }
+
     void pushBack(const T& value) {
         ListNode<T>* node = new ListNode<T>(value);
         if (tail_ == nullptr) {
@@ -75,6 +103,38 @@ public:
         }
         tail_ = node;
         ++size_;
+    }
+
+    bool popFront() noexcept {
+        if (head_ == nullptr) {
+            return false;
+        }
+        ListNode<T>* old = head_;
+        head_ = head_->next;
+        delete old;
+        --size_;
+        if (head_ == nullptr) {
+            tail_ = nullptr;
+        }
+        return true;
+    }
+
+    bool popBack() noexcept {
+        if (tail_ == nullptr) {
+            return false;
+        }
+        if (head_ == tail_) {
+            return popFront();
+        }
+        ListNode<T>* previous = head_;
+        while (previous->next != tail_) {
+            previous = previous->next;
+        }
+        delete tail_;
+        tail_ = previous;
+        tail_->next = nullptr;
+        --size_;
+        return true;
     }
 
     friend std::ostream& operator<<(std::ostream& out, const LinkedList& list) {
@@ -110,5 +170,33 @@ int main() {
     std::cout << "List: " << list << '\n';
     std::cout << "Copy: " << copy << '\n';
     std::cout << "Size: " << list.size() << '\n';
+
+    int key;
+    std::cout << "Enter a key to find: ";
+    if (!(std::cin >> key)) {
+        std::cerr << "Invalid key.\n";
+        return 1;
+    }
+    const int* found = list.find(key);
+    std::cout << "Found: " << (found != nullptr ? "yes" : "no") << '\n';
+
+    int front;
+    int back;
+    std::cout << "Enter values for front and back: ";
+    if (!(std::cin >> front >> back)) {
+        std::cerr << "Invalid values.\n";
+        return 1;
+    }
+    list.pushFront(front);
+    list.pushBack(back);
+    std::cout << "After adding: " << list << '\n';
+    list.popFront();
+    list.popBack();
+    std::cout << "After removing: " << list << '\n';
+
+    copy.pushBack(100);
+    list.swap(copy);
+    std::cout << "After swap, list: " << list << '\n';
+    std::cout << "After swap, copy: " << copy << '\n';
     return 0;
 }
